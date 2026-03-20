@@ -2,11 +2,14 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { playChime } from '@/lib/chime';
+import { TechniqueConfig, DEFAULT_TECHNIQUE } from '@/lib/techniques';
 
-export type Phase = 'idle' | 'inhale' | 'hold' | 'exhale' | 'done';
+// BreathingPhase includes idle/done in addition to the active phases.
+// Exported so RippleOrb can import it without depending on lib/techniques.ts.
+export type BreathingPhase = 'idle' | 'inhale' | 'hold' | 'exhale' | 'done';
 
 export interface BreathingState {
-  phase: Phase;
+  phase: BreathingPhase;
   secondsLeft: number;
   cycle: number;
   done: boolean;
@@ -14,17 +17,11 @@ export interface BreathingState {
   reset: () => void;
 }
 
-const PHASE_DURATIONS: Record<'inhale' | 'hold' | 'exhale', number> = {
-  inhale: 4,
-  hold: 7,
-  exhale: 8,
-};
-
-const TOTAL_CYCLES = 3;
-
-export function useBreathingCycle(): BreathingState {
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [secondsLeft, setSecondsLeft] = useState(PHASE_DURATIONS.inhale);
+export function useBreathingCycle(
+  technique: TechniqueConfig = DEFAULT_TECHNIQUE
+): BreathingState {
+  const [phase, setPhase] = useState<BreathingPhase>('idle');
+  const [secondsLeft, setSecondsLeft] = useState(technique.phases[0].duration);
   const [cycle, setCycle] = useState(1);
   const [done, setDone] = useState(false);
 
@@ -42,64 +39,66 @@ export function useBreathingCycle(): BreathingState {
   const start = useCallback(() => {
     if (isRunningRef.current) return;
 
-    // Reset state
+    const firstPhase = technique.phases[0];
+
     setDone(false);
     setCycle(1);
-    setPhase('inhale');
-    setSecondsLeft(PHASE_DURATIONS.inhale);
-    playChime('inhale');
+    setPhase(firstPhase.phase);
+    setSecondsLeft(firstPhase.duration);
+    playChime(firstPhase.phase);
     isRunningRef.current = true;
 
-    let currentPhase: 'inhale' | 'hold' | 'exhale' = 'inhale';
-    let currentSeconds = PHASE_DURATIONS.inhale;
+    // Local closure variables — intentionally NOT refs or state.
+    // setInterval captures the outer scope; mutating these locals avoids stale closures.
+    let currentPhaseIndex = 0;
+    let currentSeconds = firstPhase.duration;
     let currentCycle = 1;
 
     intervalRef.current = setInterval(() => {
       currentSeconds -= 1;
 
       if (currentSeconds <= 0) {
-        // Transition to next phase
-        if (currentPhase === 'inhale') {
-          currentPhase = 'hold';
-          currentSeconds = PHASE_DURATIONS.hold;
-          setPhase('hold');
-          setSecondsLeft(PHASE_DURATIONS.hold);
-          playChime('hold');
-        } else if (currentPhase === 'hold') {
-          currentPhase = 'exhale';
-          currentSeconds = PHASE_DURATIONS.exhale;
-          setPhase('exhale');
-          setSecondsLeft(PHASE_DURATIONS.exhale);
-          playChime('exhale');
-        } else {
-          // exhale done
-          if (currentCycle >= TOTAL_CYCLES) {
+        const isLastPhaseOfCycle = currentPhaseIndex === technique.phases.length - 1;
+
+        if (isLastPhaseOfCycle) {
+          // Completed one full cycle
+          if (currentCycle >= technique.cycles) {
+            // All cycles done
             setPhase('done');
             setDone(true);
             stopInterval();
           } else {
+            // Start next cycle from the beginning
             currentCycle += 1;
-            currentPhase = 'inhale';
-            currentSeconds = PHASE_DURATIONS.inhale;
+            currentPhaseIndex = 0;
+            currentSeconds = technique.phases[0].duration;
             setCycle(currentCycle);
-            setPhase('inhale');
-            setSecondsLeft(PHASE_DURATIONS.inhale);
-            playChime('inhale');
+            setPhase(technique.phases[0].phase);
+            setSecondsLeft(technique.phases[0].duration);
+            playChime(technique.phases[0].phase);
           }
+        } else {
+          // Advance to next phase within the cycle
+          currentPhaseIndex += 1;
+          const nextPhase = technique.phases[currentPhaseIndex];
+          currentSeconds = nextPhase.duration;
+          setPhase(nextPhase.phase);
+          setSecondsLeft(nextPhase.duration);
+          playChime(nextPhase.phase);
         }
       } else {
         setSecondsLeft(currentSeconds);
       }
     }, 1000);
-  }, [stopInterval]);
+  }, [technique, stopInterval]);
 
   const reset = useCallback(() => {
     stopInterval();
     setPhase('idle');
-    setSecondsLeft(PHASE_DURATIONS.inhale);
+    setSecondsLeft(technique.phases[0].duration);
     setCycle(1);
     setDone(false);
-  }, [stopInterval]);
+  }, [technique, stopInterval]);
 
   useEffect(() => {
     return () => {
