@@ -56,18 +56,15 @@ export default function TechniqueCard({ technique, selected, onSelect }: Techniq
   const accent = ACCENT_CLASSES[technique.accentColor] ?? ACCENT_CLASSES.teal;
   const totalSeconds = getTotalSeconds(technique);
 
+  const baseClasses = 'flex-shrink-0 w-40 text-left rounded-2xl border p-4 transition-all duration-300 cursor-pointer';
+  const selectedClasses = selected
+    ? [accent.border, accent.bg].join(' ')
+    : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04]';
+
   return (
     <button
       onClick={() => onSelect(technique.key)}
-      className={`
-        flex-shrink-0 w-40 text-left
-        rounded-2xl border p-4
-        transition-all duration-300 cursor-pointer
-        ${selected
-          ? `${accent.border} ${accent.bg}`
-          : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04]'
-        }
-      `}
+      className={[baseClasses, selectedClasses].join(' ')}
       aria-pressed={selected}
     >
       {/* Selected indicator dot */}
