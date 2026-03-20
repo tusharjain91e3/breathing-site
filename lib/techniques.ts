@@ -17,7 +17,7 @@ export interface TechniqueConfig {
   pattern: string;        // display string e.g. "4·7·8"
   phases: PhaseConfig[];  // one full cycle (may omit 'hold' for some techniques)
   cycles: number;
-  accentColor: string;    // tailwind color name e.g. "teal", "indigo", "amber", "pink"
+  accentColor: 'teal' | 'indigo' | 'amber' | 'pink';
   description: string;
 }
 
