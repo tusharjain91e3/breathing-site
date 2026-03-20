@@ -1,10 +1,10 @@
 'use client';
 
-import { Phase } from '@/hooks/useBreathingCycle';
+import { BreathingPhase } from '@/hooks/useBreathingCycle';
 
 interface CycleIndicatorProps {
   cycle: number;
-  phase: Phase;
+  phase: BreathingPhase;
   totalCycles?: number;
 }
 

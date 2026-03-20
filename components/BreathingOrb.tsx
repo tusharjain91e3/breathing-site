@@ -1,12 +1,12 @@
 'use client';
 
-import { Phase } from '@/hooks/useBreathingCycle';
+import { BreathingPhase } from '@/hooks/useBreathingCycle';
 
 interface BreathingOrbProps {
-  phase: Phase;
+  phase: BreathingPhase;
 }
 
-const ORB_STATES: Record<Phase, { scale: string; glow: string; label: string }> = {
+const ORB_STATES: Record<BreathingPhase, { scale: string; glow: string; label: string }> = {
   idle: {
     scale: 'scale-75',
     glow: 'shadow-[0_0_40px_8px_rgba(45,212,191,0.15)]',

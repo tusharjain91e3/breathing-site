@@ -1,13 +1,13 @@
 'use client';
 
-import { Phase } from '@/hooks/useBreathingCycle';
+import { BreathingPhase } from '@/hooks/useBreathingCycle';
 
 interface PhaseLabelProps {
-  phase: Phase;
+  phase: BreathingPhase;
   secondsLeft: number;
 }
 
-const PHASE_INFO: Record<Phase, { label: string; instruction: string; color: string }> = {
+const PHASE_INFO: Record<BreathingPhase, { label: string; instruction: string; color: string }> = {
   idle: {
     label: '',
     instruction: 'Press start when you\'re ready',
