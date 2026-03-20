@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 import { useBreathingCycle } from '@/hooks/useBreathingCycle';
+import { recordSession } from '@/lib/streak';
 import BreathingOrb from '@/components/BreathingOrb';
 import PhaseLabel from '@/components/PhaseLabel';
 import CycleIndicator from '@/components/CycleIndicator';
@@ -20,8 +21,18 @@ export default function BreathePage() {
     reset();
   }, [reset]);
 
+  const [streak, setStreak] = useState(0);
+  const sessionRecordedRef = useRef(false);
+
+  useEffect(() => {
+    if (done && !sessionRecordedRef.current) {
+      sessionRecordedRef.current = true;
+      setStreak(recordSession());
+    }
+  }, [done]);
+
   if (done) {
-    return <CompletionScreen onRepeat={handleRepeat} />;
+    return <CompletionScreen onRepeat={handleRepeat} streak={streak} />;
   }
 
   return (
@@ -100,7 +111,7 @@ export default function BreathePage() {
   );
 }
 
-function CompletionScreen({ onRepeat }: { onRepeat: () => void }) {
+function CompletionScreen({ onRepeat, streak }: { onRepeat: () => void; streak: number }) {
   return (
     <main className="relative flex-1 flex flex-col items-center justify-center min-h-screen px-6 z-10">
       {/* Warm ambient glow */}
@@ -136,8 +147,8 @@ function CompletionScreen({ onRepeat }: { onRepeat: () => void }) {
           <p className="text-slate-400 text-lg font-light leading-relaxed">
             Take a moment. Notice how you feel.
           </p>
-          <p className="text-slate-600 text-sm font-mono">
-            3 cycles complete · ~57 seconds
+          <p className="text-amber-400/70 text-sm font-mono">
+            Day {streak} streak
           </p>
         </div>
 
