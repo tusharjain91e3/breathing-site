@@ -1,6 +1,14 @@
+'use client'; // needed for useState
+
+import { useState } from 'react';
 import Link from 'next/link';
+import TechniqueCard from '@/components/TechniqueCard';
+import { TECHNIQUES, DEFAULT_TECHNIQUE } from '@/lib/techniques';
 
 export default function Home() {
+  const [selectedKey, setSelectedKey] = useState(DEFAULT_TECHNIQUE.key);
+  const selected = TECHNIQUES[selectedKey] ?? DEFAULT_TECHNIQUE;
+
   return (
     <main className="relative flex-1 flex flex-col items-center justify-center min-h-screen px-6 py-16 z-10">
       {/* Ambient gradient top */}
@@ -12,7 +20,7 @@ export default function Home() {
         <div className="animate-fade-in-up">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-400/20 bg-teal-400/5 text-teal-300 text-xs font-mono tracking-widest uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-glow-pulse" />
-            4 · 7 · 8 Breathing
+            Breathing Exercises
           </span>
         </div>
 
@@ -28,54 +36,39 @@ export default function Home() {
           </h1>
 
           <p className="text-slate-400 text-lg md:text-xl leading-relaxed font-light max-w-sm mx-auto">
-            Stress and anxiety live in shallow breathing. This guided technique resets your nervous system — right now.
+            Stress and anxiety live in shallow breathing. Choose a technique and reset your nervous system — right now.
           </p>
         </div>
 
-        {/* How it works card */}
-        <div className="animate-fade-in-up-delay-2 w-full">
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm p-6 md:p-8">
-            <p className="text-xs font-mono text-slate-500 tracking-widest uppercase mb-6">How it works</p>
+        {/* Technique picker */}
+        <div className="animate-fade-in-up-delay-2 w-full flex flex-col gap-4">
+          <p className="text-xs font-mono text-slate-500 tracking-widest uppercase">
+            Choose a technique
+          </p>
 
-            <div className="grid grid-cols-3 gap-4">
-              <StepCard
-                number="4"
-                unit="seconds"
-                label="Inhale"
-                color="text-teal-300"
-                glowColor="bg-teal-400/10"
-                description="through your nose"
-              />
-              <StepCard
-                number="7"
-                unit="seconds"
-                label="Hold"
-                color="text-indigo-300"
-                glowColor="bg-indigo-400/10"
-                description="hold still"
-              />
-              <StepCard
-                number="8"
-                unit="seconds"
-                label="Exhale"
-                color="text-teal-400"
-                glowColor="bg-teal-400/[0.08]"
-                description="through your mouth"
-              />
-            </div>
-
-            <div className="mt-6 pt-5 border-t border-white/[0.05]">
-              <p className="text-slate-400 text-sm font-light">
-                Repeat <span className="text-white">3 cycles</span> · Total time: <span className="text-white">~57 seconds</span>
-              </p>
-            </div>
+          {/* Horizontal scroll row */}
+          <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 snap-x snap-mandatory">
+            {Object.values(TECHNIQUES).map((t) => (
+              <div key={t.key} className="snap-start">
+                <TechniqueCard
+                  technique={t}
+                  selected={selectedKey === t.key}
+                  onSelect={setSelectedKey}
+                />
+              </div>
+            ))}
           </div>
+
+          {/* Selected technique detail */}
+          <p className="text-sm text-slate-500 font-light text-center">
+            {selected.description}
+          </p>
         </div>
 
         {/* CTA */}
         <div className="animate-fade-in-up-delay-3 flex flex-col items-center gap-4 w-full">
           <Link
-            href="/breathe"
+            href={`/breathe?t=${selectedKey}`}
             className="
               group relative w-full max-w-xs
               inline-flex items-center justify-center gap-3
@@ -96,42 +89,11 @@ export default function Home() {
           </Link>
 
           <p className="text-slate-600 text-xs font-mono tracking-wide">
-            No account needed · Free · 3 cycles
+            No account needed · Free
           </p>
         </div>
 
       </div>
     </main>
-  );
-}
-
-function StepCard({
-  number,
-  unit,
-  label,
-  color,
-  glowColor,
-  description,
-}: {
-  number: string;
-  unit: string;
-  label: string;
-  color: string;
-  glowColor: string;
-  description: string;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-2 text-center">
-      <div className={`w-12 h-12 rounded-xl ${glowColor} flex items-center justify-center mb-1`}>
-        <span className={`text-2xl font-light ${color}`} style={{ fontFamily: 'var(--font-cormorant)' }}>
-          {number}
-        </span>
-      </div>
-      <div>
-        <p className={`text-sm font-medium ${color}`}>{label}</p>
-        <p className="text-xs text-slate-500 mt-0.5">{unit}</p>
-        <p className="text-xs text-slate-600 mt-1 leading-relaxed hidden md:block">{description}</p>
-      </div>
-    </div>
   );
 }
